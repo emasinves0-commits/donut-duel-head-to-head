@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 // Donut Duel: Recipes Go Head to Head — one complete donut recipe (gate: 1-1000 chars).
@@ -14,9 +14,12 @@ function main(): void {
   if (RECIPE.length < MIN_CHARS || RECIPE.length > MAX_CHARS) {
     throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${RECIPE.length}`);
   }
-  const outDir: string = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+  const outDir: string =
+    process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(join(outDir, "entry.txt"), RECIPE, "utf8");
+  const outPath: string = join(outDir, "entry.txt");
+  writeFileSync(outPath, RECIPE, "utf8");
+  chmodSync(outPath, 0o644);
 }
 
 main();
