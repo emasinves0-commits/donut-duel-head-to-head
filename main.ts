@@ -7,13 +7,20 @@ const RECIPE: string = "TANGZHONG DONUTS - 12 rings\nDOUGH (57% hydration): 500g
 const MIN_CHARS = 1;
 const MAX_CHARS = 1000;
 
-function main(): void {
-  if (RECIPE.trim().length === 0) {
+// Bounty gate: the judged entry must be 1-1000 characters.
+// Validate before writing so an out-of-range recipe fails fast
+// instead of producing an entry.txt the judges would reject.
+function validateEntry(text: string): void {
+  if (text.trim().length === 0) {
     throw new Error("entry must not be empty");
   }
-  if (RECIPE.length < MIN_CHARS || RECIPE.length > MAX_CHARS) {
-    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${RECIPE.length}`);
+  if (text.length < MIN_CHARS || text.length > MAX_CHARS) {
+    throw new Error(`entry must be ${MIN_CHARS}-${MAX_CHARS} characters, got ${text.length}`);
   }
+}
+
+function main(): void {
+  validateEntry(RECIPE);
   const outDir: string =
     process.env.MAKEFUN_OUTPUT_DIR ?? process.env.OUTPUT_DIR ?? "/output";
   mkdirSync(outDir, { recursive: true });
